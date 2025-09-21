@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Menu</title>
+    <link rel="stylesheet" href="{% static 'canteen/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1>Canteen</h1>
+        <nav>
+            {% if user.is_authenticated %}
+                <div class="profile-section">
+                    <a href="#" class="profile-link">
+                        <span style="font-size: 2em;">👤</span>
+                    </a>
+                    <div id="profile-details" >
+                        {% if user_profile %}
+                            <h4>My Profile</h4>
+                            <p><strong>Username:</strong> {{ user_profile.user.username }}</p>
+                            <p><strong>Email:</strong> {{ user_profile.user.email }}</p>
+                            <p><strong>Phone:</strong> {{ user_profile.phone_number }}</p>
+                        {% endif %}
+                        <hr>
+                        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background: none; border: none; color: #007bff; text-decoration: underline; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit;">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: none; border: none; color: white; text-decoration: none; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; margin-left: 20px;">
+                        Logout
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'user_login' %}" style="margin-right: 15px;">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+    
+    <div class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="menu-cart-layout">
+            <section class="menu-section">
+                <h2>Menu Items</h2>
+                <ul class="menu-item-list">
+                    {% for item in menu_items %}
+                        <li>
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                            {% endif %}
+                            <div class="item-details">
+                                <h4>{{ item.name }} - ${{ item.price }}</h4>
+                                <p>Plates available: {{ item.available_plates }}</p>
+                            </div>
+                            <div class="action-buttons">
+                                {% if item.available_plates > 0 %}
+                                    <a href="{% url 'add_to_cart' item.id %}" class="add-to-cart">Add to Cart</a>
+                                {% else %}
+                                    <span style="color: #e74c3c;">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <p>No menu items available at the moment.</p>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="cart-section">
+                <h2>Your Cart</h2>
+                {% if cart_items %}
+                    <ul class="order-item-list">
+                        {% for cart_item in cart_items %}
+                            <li>
+                                <div class="item-details">
+                                    <h4>{{ cart_item.item.name }}</h4>
+                                    <p>Quantity: {{ cart_item.quantity }}</p>
+                                    <p>Price: ${{ cart_item.item.price }}</p>
+                                </div>
+                                <div class="action-buttons">
+                                    <a href="{% url 'remove_from_cart' cart_item.item.id %}" class="remove-from-cart">Remove One</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="total-section">
+                        <p>Total: ${{ total_amount|floatformat:2 }}</p>
+                        <a href="{% url 'place_order' %}" class="btn-primary">Place Order</a>
+                        <a href="{% url 'clear_cart' %}" class="btn-primary">Clear Cart</a>
+                    </div>
+                {% else %}
+                    <p>Your cart is empty.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <script>
+    document.querySelector('.profile-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        const profileDetails = document.getElementById('profile-details');
+        // Toggle the display property
+        if (profileDetails.style.display === 'block') {
+            profileDetails.style.display = 'none';
+        } else {
+            profileDetails.style.display = 'block';
+        }
+    });
+
+    // Optional: Add an event listener to hide the dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const profileSection = document.querySelector('.profile-section');
+        const isClickInside = profileSection.contains(event.target);
+        if (!isClickInside) {
+            document.getElementById('profile-details').style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

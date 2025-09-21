@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Order Report</title>
+    <link rel="stylesheet" href="{% static 'canteen/style.css' %}">
+    <style>
+        .report-section {
+            display: flex;
+            gap: 20px;
+        }
+
+        .report-section div {
+            flex: 1;
+        }
+
+        .report-section h3 {
+            border-bottom: 2px solid #34495e;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Order Report</h1>
+        <nav>
+            <p style="margin: 0;">Welcome, {{ user.username }} (Staff)</p>
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: white; text-decoration: none; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; margin-left: 20px;">
+                    Logout
+                </button>
+            </form>
+        </nav>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <section>
+            <div class="report-section">
+                <div>
+                    <h2>All Orders</h2>
+                    {% if all_orders %}
+                        <ul class="order-item-list">
+                            {% for order in all_orders %}
+                                <li>
+                                    <div class="item-details">
+                                        <h4>Order #{{ order.id }} by {{ order.user.username }}</h4>
+                                        <p>Date: {{ order.date_ordered|date:"F j, Y, P" }}</p>
+                                        <p>Total: ${{ order.total_amount|floatformat:2 }}</p>
+                                        <ul style="list-style: disc; margin-left: 20px;">
+                                            {% for item in order.items.all %}
+                                                <li>{{ item.menu_item.name }} x {{ item.quantity }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No orders have been placed yet.</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h2>Total Items Sold</h2>
+                    {% if total_items_sold %}
+                        <ul class="order-item-list">
+                            {% for item in total_items_sold %}
+                                <li>
+                                    <div class="item-details">
+                                        <h4>{{ item.menu_item__name }}</h4>
+                                        <p>Total Sold: {{ item.total_quantity }}</p>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No items have been sold yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
